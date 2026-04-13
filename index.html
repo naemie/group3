@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excretory System Mock Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .option-btn { transition: all 0.2s; }
+        .correct { background-color: #d1fae5 !important; border-color: #10b981 !important; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans">
+    <div id="app" class="max-w-3xl mx-auto py-8 px-4">
+        <!-- Start Screen -->
+        <div id="start-screen" class="bg-white p-8 rounded-xl shadow-md text-center">
+            <h1 class="text-3xl font-bold text-slate-800 mb-4">Excretory System Mock Test</h1>
+            <p class="text-slate-600 mb-6">40 questions strictly based on the reviewer. Comprehensive feedback included for all choices.</p>
+            <button onclick="startTest()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transform active:scale-95 transition">
+                Start Test
+            </button>
+        </div>
+
+        <!-- Test Interface -->
+        <div id="test-interface" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <span id="progress-text" class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Question 1 of 40</span>
+                <span id="score-text" class="text-sm font-semibold text-blue-600">Score: 0</span>
+            </div>
+            
+            <div class="bg-white p-6 rounded-xl shadow-md mb-4">
+                <h2 id="question-text" class="text-xl font-medium text-slate-800 mb-6 leading-relaxed"></h2>
+                <div id="options-container" class="space-y-3">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <div id="feedback-container" class="hidden bg-white p-6 rounded-xl shadow-md border-t-4 border-blue-500 mb-4">
+                <h3 id="feedback-title" class="font-bold mb-2"></h3>
+                <div id="feedback-content" class="text-slate-700 space-y-4"></div>
+                <button id="next-btn" onclick="nextQuestion()" class="mt-6 w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-4 rounded-lg transition">
+                    Next Question
+                </button>
+            </div>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen" class="hidden bg-white p-8 rounded-xl shadow-md text-center">
+            <h1 class="text-3xl font-bold text-slate-800 mb-2">Test Complete!</h1>
+            <p id="final-score" class="text-5xl font-extrabold text-blue-600 my-6"></p>
+            <p id="performance-msg" class="text-slate-600 mb-8"></p>
+            <button onclick="resetTest()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg">
+                Retake Test
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "Which organ in the excretory system is responsible for temporarily storing urine?",
+                options: ["Kidneys", "Ureters", "Urinary Bladder", "Urethra"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. The kidneys are responsible for filtering blood and producing urine.",
+                    1: "Incorrect. The ureters are tubes that transport urine from the kidneys to the bladder.",
+                    2: "Correct! According to the reviewer, the urinary bladder stores urine temporarily.",
+                    3: "Incorrect. The urethra is the structure that releases urine from the body."
+                }
+            },
+            {
+                q: "What is the primary function of the kidneys?",
+                options: ["Releasing urine from the body", "Filtering blood and producing urine", "Transporting urine to the bladder", "Storing urine until it is full"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. This is the function of the urethra.",
+                    1: "Correct! The kidneys filter blood and produce urine.",
+                    2: "Incorrect. This is the function of the ureters.",
+                    3: "Incorrect. This is the function of the urinary bladder."
+                }
+            },
+            {
+                q: "Which structure is described as transporting urine from the kidneys to the bladder?",
+                options: ["Urethra", "Pronephric duct", "Mesonephric bud", "Ureters"],
+                correct: 3,
+                feedback: {
+                    0: "Incorrect. The urethra releases urine from the body.",
+                    1: "Incorrect. The pronephric duct is a developmental structure mentioned in early kidney stages.",
+                    2: "Incorrect. This term is not used; 'ureteric buds' are mentioned in the mesonephros section.",
+                    3: "Correct! Ureters transport urine from the kidneys to the bladder."
+                }
+            },
+            {
+                q: "Which of the following is NOT a listed function of the excretory system?",
+                options: ["Maintaining water balance", "Regulating sodium and potassium", "Pumping blood to the lungs", "Removing metabolic waste like urea"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. Maintaining water balance is a key function mentioned in the reviewer.",
+                    1: "Incorrect. Regulating electrolytes like sodium and potassium is a listed function.",
+                    2: "Correct! Pumping blood is a function of the circulatory system, not the excretory system.",
+                    3: "Incorrect. Removing urea and uric acid is a primary function."
+                }
+            },
+            {
+                q: "What electrolyte levels does the excretory system help regulate?",
+                options: ["Sodium and Potassium", "Calcium and Iron", "Glucose and Protein", "Zinc and Magnesium"],
+                correct: 0,
+                feedback: {
+                    0: "Correct! The reviewer explicitly mentions sodium and potassium as electrolytes the system regulates.",
+                    1: "Incorrect. These are not mentioned in the provided text.",
+                    2: "Incorrect. These are filtered by kidneys but not listed as specific electrolytes regulated in the functions list.",
+                    3: "Incorrect. These are not mentioned in the reviewer."
+                }
+            },
+            {
+                q: "What are 'Kidney Stones' as defined in the reviewer?",
+                options: ["Inflammation of the kidney tissue", "Bacteria found in the urinary tract", "Hard mineral deposits formed in the kidneys", "A loss of ability to filter waste"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. Inflammation of the bladder is cystitis; kidney inflammation isn't defined here.",
+                    1: "Incorrect. Bacteria in the system causes a UTI.",
+                    2: "Correct! Kidney stones are hard mineral deposits formed in the kidneys.",
+                    3: "Incorrect. Loss of filtration ability is kidney failure."
+                }
+            },
+            {
+                q: "Which disorder is defined as the 'inflammation of the bladder'?",
+                options: ["Cystitis", "Nephritis", "UTI", "Kidney Failure"],
+                correct: 0,
+                feedback: {
+                    0: "Correct! Cystitis is specifically defined as inflammation of the bladder.",
+                    1: "Incorrect. Nephritis is not mentioned in the reviewer.",
+                    2: "Incorrect. UTI is an infection caused by bacteria in the urinary system.",
+                    3: "Incorrect. Kidney failure is the loss of filtration ability."
+                }
+            },
+            {
+                q: "What causes a Urinary Tract Infection (UTI) according to the text?",
+                options: ["Lack of water", "Hard mineral deposits", "Bacteria in the urinary system", "High blood pH"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. While water is needed for health, bacteria is the specific cause cited.",
+                    1: "Incorrect. This causes kidney stones.",
+                    2: "Correct! The reviewer states UTIs are caused by bacteria in the urinary system.",
+                    3: "Incorrect. The system helps maintain pH, but high pH is not listed as the cause of UTI."
+                }
+            },
+            {
+                q: "Which of the following is recommended to prevent excretory disorders?",
+                options: ["Eating a high-protein diet", "Drinking enough water", "Restricting electrolyte intake", "Daily use of antibiotics"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. The text recommends a 'balanced diet'.",
+                    1: "Correct! Drinking enough water is a primary prevention method listed.",
+                    2: "Incorrect. Not mentioned as a prevention method.",
+                    3: "Incorrect. Not mentioned; 'proper hygiene' is mentioned instead."
+                }
+            },
+            {
+                q: "Why must nitrogen be removed from animal cells?",
+                options: ["It makes the cells too heavy", "It can be harmful to cells", "It prevents water absorption", "It turns the blood green"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. This is not mentioned.",
+                    1: "Correct! The reviewer states nitrogen must be removed because it can be harmful to cells.",
+                    2: "Incorrect. This is not mentioned.",
+                    3: "Incorrect. The green color of the green gland is due to enzymes/pigments, not nitrogen."
+                }
+            },
+            {
+                q: "Most aquatic animals, including many fish, excrete nitrogenous waste as:",
+                options: ["Urea", "Uric acid", "Ammonia", "Amino Acids"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. Urea is primarily for mammals and most amphibians.",
+                    1: "Incorrect. Uric acid is for birds, insects, and reptiles.",
+                    2: "Correct! According to the diagram, most aquatic animals excrete ammonia.",
+                    3: "Incorrect. Amino acids are broken down into amino groups, then to ammonia."
+                }
+            },
+            {
+                q: "Birds, insects, and reptiles primarily excrete which waste product?",
+                options: ["Ammonia", "Urea", "Nitrogenous bases", "Uric acid"],
+                correct: 3,
+                feedback: {
+                    0: "Incorrect. This is for aquatic animals.",
+                    1: "Incorrect. This is for mammals and amphibians.",
+                    2: "Incorrect. These are precursors from nucleic acids.",
+                    3: "Correct! The diagram lists birds, insects, and reptiles as uric acid producers."
+                }
+            },
+            {
+                q: "Which group of animals produces Urea as their primary waste product?",
+                options: ["Mammals and most amphibians", "Birds and land snails", "Most aquatic fish", "Marine invertebrates"],
+                correct: 0,
+                feedback: {
+                    0: "Correct! Mammals, most amphibians, sharks, and some bony fish produce urea.",
+                    1: "Incorrect. These produce uric acid.",
+                    2: "Incorrect. Most aquatic fish produce ammonia.",
+                    3: "Incorrect. Marine invertebrates are usually osmoconformers and are not specified as urea producers in the diagram."
+                }
+            },
+            {
+                q: "What are 'Osmoconformers'?",
+                options: ["Animals that change their salt levels to match the land", "Animals that maintain internal osmolarity equal to their environment", "Animals that expend energy to keep internal conditions constant", "Animals that only live in freshwater"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. Not mentioned.",
+                    1: "Correct! Osmoconformers maintain internal osmolarity equal to their surrounding environment.",
+                    2: "Incorrect. This describes osmoregulators.",
+                    3: "Incorrect. These are typically marine invertebrates."
+                }
+            },
+            {
+                q: "Which is a characteristic of Osmoregulators?",
+                options: ["They are isotonic with their environment", "They save energy by not adjusting osmolarity", "They expend energy to manage water uptake and loss", "They are only found in the ocean"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. This describes osmoconformers.",
+                    1: "Incorrect. This describes osmoconformers.",
+                    2: "Correct! Osmoregulators actively control salt/water and must expend energy.",
+                    3: "Incorrect. They live in hyperosmotic, hypoosmotic, and terrestrial habitats."
+                }
+            },
+            {
+                q: "Which animals are examples of Osmoconformers?",
+                options: ["Fish and Mammals", "Freshwater birds", "Sponges, jellyfish, and flatworms", "Sharks and bony fish"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. These are osmoregulators.",
+                    1: "Incorrect. Birds are osmoregulators.",
+                    2: "Correct! The reviewer lists these marine invertebrates as examples.",
+                    3: "Incorrect. These are listed as osmoregulators (mostly vertebrates)."
+                }
+            },
+            {
+                q: "In higher vertebrates, which kidney is the first to develop but is non-functional and regresses?",
+                options: ["Pronephros", "Mesonephros", "Metanephros", "Green Gland"],
+                correct: 0,
+                feedback: {
+                    0: "Correct! Pronephros is the first kidney, is non-functional, and regresses in higher vertebrates.",
+                    1: "Incorrect. This is the second kidney and acts as the early excretory system.",
+                    2: "Incorrect. This is the permanent kidney.",
+                    3: "Incorrect. This is a structure in crustaceans."
+                }
+            },
+            {
+                q: "What is the 'head kidney' in primitive fishes?",
+                options: ["Mesonephros", "Metanephros", "Pronephros", "Nephridia"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. This is the functional kidney for most fish, but not the 'head kidney'.",
+                    1: "Incorrect. This is for reptiles, birds, and mammals.",
+                    2: "Correct! Pronephros is the 'head kidney' in primitive fish like hagfish.",
+                    3: "Incorrect. This is found in annelids."
+                }
+            },
+            {
+                q: "Which kidney is functional for most fishes and amphibians?",
+                options: ["Pronephros", "Mesonephros", "Metanephros", "Flame cells"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. This is only functional for 'most primitive' fishes.",
+                    1: "Correct! Mesonephros is the functional kidney for fishes and amphibians.",
+                    2: "Incorrect. This is for reptiles, birds, and mammals.",
+                    3: "Incorrect. These are in flatworms."
+                }
+            },
+            {
+                q: "Which kidney provides efficient water conservation in reptiles, birds, and mammals?",
+                options: ["Pronephros", "Mesonephros", "Metanephros", "Malpighian tubules"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. Non-functional in these animals.",
+                    1: "Incorrect. This has 'low water conservation'.",
+                    2: "Correct! Metanephros is the permanent kidney providing efficient water conservation.",
+                    3: "Incorrect. Found in arthropods."
+                }
+            },
+            {
+                q: "Flatworms like planaria use which specialized excretory structure?",
+                options: ["Malpighian tubes", "Flame cells", "Nephridia", "Antennal glands"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. These are in arthropods.",
+                    1: "Correct! Flatworms use flame cells (protonephridia).",
+                    2: "Incorrect. These are in annelids.",
+                    3: "Incorrect. These are in crustaceans."
+                }
+            },
+            {
+                q: "In flame cells, what creates the current to draw in interstitial fluid?",
+                options: ["Microvilli", "Flagella", "Cilia", "Muscle contractions"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. Microvilli are in the rectum of arthropods.",
+                    1: "Incorrect. Cilia are specifically mentioned.",
+                    2: "Correct! Cilia beat to create a current that draws fluid in.",
+                    3: "Incorrect. Not mentioned."
+                }
+            },
+            {
+                q: "Where are Malpighian tubes found?",
+                options: ["Arthropods (bees and mosquitos)", "Annelids (earthworms)", "Crustaceans (prawns)", "Flatworms (planaria)"],
+                correct: 0,
+                feedback: {
+                    0: "Correct! Malpighian tubes are found in arthropods.",
+                    1: "Incorrect. Annelids use nephridia.",
+                    2: "Incorrect. Crustaceans use green glands.",
+                    3: "Incorrect. Flatworms use flame cells."
+                }
+            },
+            {
+                q: "In arthropods, where does the reabsorption of water and ions occur?",
+                options: ["In the Malpighian tubes", "In the rectum area", "In the end sac", "In the labyrinth"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. Tubes absorb hemolymph; reabsorption happens later.",
+                    1: "Correct! The rectum area has a microvilli lining for reabsorption.",
+                    2: "Incorrect. End sac is part of the antennal gland.",
+                    3: "Incorrect. Labyrinth is part of the antennal gland."
+                }
+            },
+            {
+                q: "What structures are used by segmented invertebrates like earthworms?",
+                options: ["Flame cells", "Malpighian tubes", "Nephridia", "Green glands"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. Used by flatworms.",
+                    1: "Incorrect. Used by arthropods.",
+                    2: "Correct! Nephridia are found in most annelida such as earthworms.",
+                    3: "Incorrect. Used by crustaceans."
+                }
+            },
+            {
+                q: "How many nephridia does an earthworm segment have?",
+                options: ["One per worm", "One in the head segment only", "Each segment has its own nephridia", "Four in the tail segment"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. Earthworms have many segments.",
+                    1: "Incorrect. This describes the head kidney in fish.",
+                    2: "Correct! In earthworms each segment has its own nephridia.",
+                    3: "Incorrect. Not mentioned."
+                }
+            },
+            {
+                q: "The Antennal gland is also known as the:",
+                options: ["Red gland", "Blue gland", "Yellow gland", "Green gland"],
+                correct: 3,
+                feedback: {
+                    0: "Incorrect.",
+                    1: "Incorrect.",
+                    2: "Incorrect.",
+                    3: "Correct! It is also called the green gland."
+                }
+            },
+            {
+                q: "Why is the green gland/antennal gland green in color?",
+                options: ["Due to high levels of ammonia", "Due to digestive enzymes and pigments", "Due to the presence of blood", "Due to filtered plant matter"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. Ammonia is a waste but not the source of color.",
+                    1: "Correct! The green color is caused by digestive enzymes and pigments.",
+                    2: "Incorrect. Blood (hemolymph) is absorbed but isn't the color source listed.",
+                    3: "Incorrect. Not mentioned."
+                }
+            },
+            {
+                q: "Which of the following is NOT one of the 4 main parts of the Antennal gland?",
+                options: ["End sac", "Labyrinth", "Nephrostome", "Bladder"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. This is a main part.",
+                    1: "Incorrect. This is a main part.",
+                    2: "Correct! The nephrostome is not mentioned in the green gland list (tubules is the 4th part).",
+                    3: "Incorrect. This is a main part."
+                }
+            },
+            {
+                q: "Which specialized structure is found at the base of the antennas in crustaceans?",
+                options: ["Malpighian tubes", "Nephridia", "Antennal gland", "Flame cells"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. Found in insects/bees.",
+                    1: "Incorrect. Found in earthworms.",
+                    2: "Correct! It is called the antennal gland because of its location at the base of antennas.",
+                    3: "Incorrect. Found in flatworms."
+                }
+            },
+            {
+                q: "Which strategy requires LESS energy for an animal?",
+                options: ["Osmoregulation", "Osmoconforming", "Uric acid production", "High-pressure filtration"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. Osmoregulators must expend energy.",
+                    1: "Correct! Osmoconforming requires less energy because they don't actively adjust osmolarity.",
+                    2: "Incorrect. Not compared in terms of general energy strategy.",
+                    3: "Incorrect. This is a high-energy requirement feature of metanephros."
+                }
+            },
+            {
+                q: "Where do ureteric buds develop in the developmental stages of the kidney?",
+                options: ["Pronephric duct", "Mesonephric duct", "Metanephric bladder", "Cloaca"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. The pronephric duct grows toward the cloaca.",
+                    1: "Correct! In the mesonephric duct, the ureteric buds develop.",
+                    2: "Incorrect. Not mentioned.",
+                    3: "Incorrect. The duct grows toward the cloaca, but buds develop in the duct."
+                }
+            },
+            {
+                q: "Which animals live in hyperosmotic or hypoosmotic environments and must be osmoregulators?",
+                options: ["Freshwater and marine fish", "Only marine invertebrates", "Planaria", "Sponges"],
+                correct: 0,
+                feedback: {
+                    0: "Correct! Osmoregulation is essential for animals in salty (hyper), fresh (hypo), or terrestrial habitats.",
+                    1: "Incorrect. Marine invertebrates are typically osmoconformers.",
+                    2: "Incorrect. These are listed as osmoconformers.",
+                    3: "Incorrect. These are listed as osmoconformers."
+                }
+            },
+            {
+                q: "Proteins are broken down into which component before being converted to nitrogenous waste?",
+                options: ["Nitrogenous Bases", "Amino Acids", "Glucose", "Urea"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. Nitrogenous bases come from nucleic acids.",
+                    1: "Correct! Proteins break down into amino acids (then amino groups).",
+                    2: "Incorrect. Not mentioned.",
+                    3: "Incorrect. Urea is the final waste product for some."
+                }
+            },
+            {
+                q: "Nucleic acids are broken down into which component during the waste process?",
+                options: ["Amino acids", "Uric acid", "Nitrogenous bases", "Ammonia"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. Amino acids come from proteins.",
+                    1: "Incorrect. This is a final waste product.",
+                    2: "Correct! According to the diagram, nucleic acids break down into nitrogenous bases.",
+                    3: "Incorrect. This is a final waste product for some."
+                }
+            },
+            {
+                q: "Which animal group is an example of an Osmoregulator?",
+                options: ["Jellyfish", "Mammals", "Flatworms", "Sponges"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. Listed as osmoconformer.",
+                    1: "Correct! Most vertebrates, including mammals, are osmoregulators.",
+                    2: "Incorrect. Listed as osmoconformer.",
+                    3: "Incorrect. Listed as osmoconformer."
+                }
+            },
+            {
+                q: "What is a characteristic of the Metanephros kidney?",
+                options: ["It handles large volumes of water with low conservation", "It is non-functional in reptiles", "It provides a high-pressure filtration system", "It is the head kidney"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. This describes the mesonephros.",
+                    1: "Incorrect. It is the permanent kidney for reptiles.",
+                    2: "Correct! Metanephros provides a high-pressure filtration system.",
+                    3: "Incorrect. Head kidney is the pronephros."
+                }
+            },
+            {
+                q: "How does the opening of the nephridia in earthworms function?",
+                options: ["It uses microvilli to absorb salt", "It has cilia that propel internal fluids into a funnel-like structure", "It beats like a heart to pump blood", "It blind-ends into flame cells"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. Microvilli are in arthropod rectums.",
+                    1: "Correct! Cilia at the opening of the nephridia propel fluids into the funnel.",
+                    2: "Incorrect. Not mentioned.",
+                    3: "Incorrect. This describes flame cells."
+                }
+            },
+            {
+                q: "Which group of animals produces uric acid and is listed in the diagram?",
+                options: ["Sharks", "Bony Fish", "Land Snails", "Amphibians"],
+                correct: 2,
+                feedback: {
+                    0: "Incorrect. Sharks produce urea.",
+                    1: "Incorrect. Bony fish are listed under urea/ammonia.",
+                    2: "Correct! Land snails, along with birds, insects, and reptiles, produce uric acid.",
+                    3: "Incorrect. Amphibians produce urea."
+                }
+            },
+            {
+                q: "What component is reabsorbed in the rectum of an insect?",
+                options: ["Metabolic waste", "Water and ions", "Digestive enzymes", "Hemolymph"],
+                correct: 1,
+                feedback: {
+                    0: "Incorrect. Waste is excreted.",
+                    1: "Correct! The rectum reabsorbs important substances like water and ions.",
+                    2: "Incorrect. Not mentioned for insects.",
+                    3: "Incorrect. Hemolymph is absorbed by the tubes earlier in the process."
+                }
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let shuffledQuestions = [];
+
+        function startTest() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('test-interface').classList.remove('hidden');
+            shuffledQuestions = [...questions].sort(() => Math.random() - 0.5);
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const qData = shuffledQuestions[currentQuestionIndex];
+            document.getElementById('progress-text').innerText = `Question ${currentQuestionIndex + 1} of ${shuffledQuestions.length}`;
+            document.getElementById('question-text').innerText = qData.q;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            qData.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 rounded-lg border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50 focus:outline-none";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('feedback-container').classList.add('hidden');
+        }
+
+        function checkAnswer(selectedIndex, clickedBtn) {
+            const qData = shuffledQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === qData.correct;
+            
+            // Disable all buttons
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            // Highlight answers
+            buttons[qData.correct].classList.add('correct');
+            if (!isCorrect) {
+                clickedBtn.classList.add('incorrect');
+            } else {
+                score++;
+                document.getElementById('score-text').innerText = `Score: ${score}`;
+            }
+
+            // Show Feedback
+            const feedbackContainer = document.getElementById('feedback-container');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackContent = document.getElementById('feedback-content');
+            
+            feedbackContainer.classList.remove('hidden');
+            feedbackTitle.innerText = isCorrect ? "Correct!" : "Incorrect.";
+            feedbackTitle.className = isCorrect ? "font-bold mb-2 text-green-600" : "font-bold mb-2 text-red-600";
+
+            let feedbackHTML = "";
+            qData.options.forEach((opt, idx) => {
+                const label = String.fromCharCode(65 + idx); // A, B, C, D
+                feedbackHTML += `<p><strong>${label})</strong> ${qData.feedback[idx]}</p>`;
+            });
+            feedbackContent.innerHTML = feedbackHTML;
+            
+            // Scroll to feedback
+            feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < shuffledQuestions.length) {
+                showQuestion();
+                window.scrollTo(0, 0);
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            document.getElementById('test-interface').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            
+            const percentage = Math.round((score / shuffledQuestions.length) * 100);
+            document.getElementById('final-score').innerText = `${score} / ${shuffledQuestions.length} (${percentage}%)`;
+            
+            let msg = "";
+            if (percentage === 100) msg = "Perfect! You have mastered the excretory system content.";
+            else if (percentage >= 80) msg = "Excellent work! You have a strong grasp of the material.";
+            else if (percentage >= 60) msg = "Good effort. Review the feedback to improve your understanding.";
+            else msg = "Consider reviewing the reviewer again and retaking the test.";
+            
+            document.getElementById('performance-msg').innerText = msg;
+        }
+
+        function resetTest() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('score-text').innerText = `Score: 0`;
+            document.getElementById('end-screen').classList.add('hidden');
+            startTest();
+        }
+    </script>
+</body>
+</html>
